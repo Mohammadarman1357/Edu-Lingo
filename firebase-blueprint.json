@@ -1,0 +1,244 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Learner profile, XP, streak, course config, and moderation status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Learner display name (1-30 chars)." },
+        "nativeLanguage": { "type": "string", "enum": ["bn", "en", "ar", "ur"] },
+        "learningLanguage": { "type": "string", "enum": ["bn", "en", "ar", "ur"] },
+        "dailyGoalXp": { "type": "integer" },
+        "totalXp": { "type": "integer" },
+        "gems": { "type": "integer" },
+        "currentStreak": { "type": "integer" },
+        "longestStreak": { "type": "integer" },
+        "completedLessons": { "type": "integer" },
+        "leaderboardOptIn": { "type": "boolean" },
+        "suspended": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "displayName", "nativeLanguage", "learningLanguage",
+        "dailyGoalXp", "totalXp", "gems", "currentStreak", "longestStreak",
+        "completedLessons", "leaderboardOptIn", "createdAt", "updatedAt"
+      ]
+    },
+    "LessonProgress": {
+      "title": "LessonProgress",
+      "description": "Per-course lesson completion and accuracy record.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "status": { "type": "string", "enum": ["LOCKED", "AVAILABLE", "IN_PROGRESS", "COMPLETED", "PERFECT", "REVIEW_REQUIRED", "BONUS"] },
+        "bestAccuracy": { "type": "integer" },
+        "xpEarned": { "type": "integer" },
+        "attempts": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "lessonId", "status", "bestAccuracy", "xpEarned", "attempts", "createdAt", "updatedAt"]
+    },
+    "RewardClaim": {
+      "title": "RewardClaim",
+      "description": "Create-once idempotent reward claim preventing duplicate offline reward grants.",
+      "type": "object",
+      "properties": {
+        "claimId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "xpEarned": { "type": "integer" },
+        "gemsEarned": { "type": "integer" },
+        "perfect": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["claimId", "courseId", "lessonId", "xpEarned", "gemsEarned", "perfect", "createdAt"]
+    },
+    "SavedWord": {
+      "title": "SavedWord",
+      "description": "User bookmarked vocabulary, personal notes, and spaced repetition mastery.",
+      "type": "object",
+      "properties": {
+        "wordId": { "type": "string" },
+        "englishWord": { "type": "string" },
+        "collectionName": { "type": "string" },
+        "userNote": { "type": "string" },
+        "masteryLevel": { "type": "integer" },
+        "difficult": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["wordId", "englishWord", "collectionName", "userNote", "masteryLevel", "difficult", "createdAt", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Opt-in public league standing without private PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "weeklyXp": { "type": "integer" },
+        "totalXp": { "type": "integer" },
+        "league": { "type": "string", "enum": ["Bronze", "Silver", "Gold", "Sapphire", "Diamond"] },
+        "activeCourse": { "type": "string" },
+        "optedIn": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "weeklyXp", "totalXp", "league", "activeCourse", "optedIn", "createdAt", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Role-based access control grant for the Web Admin Dashboard.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "dictionary_editor", "content_manager", "analytics_viewer"] },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "active", "updatedAt"]
+    },
+    "DictionaryEntryDoc": {
+      "title": "DictionaryEntryDoc",
+      "description": "Editorial multilingual dictionary entry across English, Bangla, Arabic, and Urdu.",
+      "type": "object",
+      "properties": {
+        "entryId": { "type": "string" },
+        "englishWord": { "type": "string" },
+        "banglaWord": { "type": "string" },
+        "arabicWord": { "type": "string" },
+        "urduWord": { "type": "string" },
+        "partOfSpeech": { "type": "string" },
+        "posBangla": { "type": "string" },
+        "posArabic": { "type": "string" },
+        "posUrdu": { "type": "string" },
+        "englishDefinition": { "type": "string" },
+        "banglaDefinition": { "type": "string" },
+        "arabicDefinition": { "type": "string" },
+        "urduDefinition": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "published", "archived", "ai_pending"] },
+        "packId": { "type": "string" },
+        "version": { "type": "integer" }
+      },
+      "required": ["englishWord", "partOfSpeech", "status"]
+    },
+    "LearningContentDoc": {
+      "title": "LearningContentDoc",
+      "description": "Managed world, unit, or lesson curriculum item.",
+      "type": "object",
+      "properties": {
+        "contentId": { "type": "string" },
+        "contentType": { "type": "string", "enum": ["world", "unit", "lesson", "exercise"] },
+        "title": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "xpReward": { "type": "integer" }
+      },
+      "required": ["contentType", "title", "status"]
+    },
+    "OfflinePackDoc": {
+      "title": "OfflinePackDoc",
+      "description": "Versioned offline dictionary and lesson pack metadata.",
+      "type": "object",
+      "properties": {
+        "packId": { "type": "string" },
+        "languageCode": { "type": "string" },
+        "title": { "type": "string" },
+        "version": { "type": "integer" },
+        "sizeMb": { "type": "number" },
+        "entryCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["draft", "published", "retired"] }
+      },
+      "required": ["packId", "title", "version", "status"]
+    },
+    "WordReportDoc": {
+      "title": "WordReportDoc",
+      "description": "User-submitted missing translation or content correction report.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string" },
+        "userId": { "type": "string" },
+        "wordId": { "type": "string" },
+        "wordText": { "type": "string" },
+        "languageCode": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "reviewed", "resolved"] }
+      },
+      "required": ["userId", "wordText", "reason", "status"]
+    },
+    "AuditLogDoc": {
+      "title": "AuditLogDoc",
+      "description": "Immutable admin audit log entry.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetCollection": { "type": "string" },
+        "targetId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "action", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Learner profile, XP, and moderation status."
+    },
+    "/users/{userId}/lessonProgress/{progressId}": {
+      "schema": { "$ref": "#/entities/LessonProgress" },
+      "description": "User lesson progression records."
+    },
+    "/users/{userId}/rewardClaims/{claimId}": {
+      "schema": { "$ref": "#/entities/RewardClaim" },
+      "description": "Create-once idempotent lesson reward claims."
+    },
+    "/users/{userId}/savedWords/{wordId}": {
+      "schema": { "$ref": "#/entities/SavedWord" },
+      "description": "User saved dictionary words and spaced repetition notes."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Opt-in weekly league leaderboard."
+    },
+    "/admin_roles/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Admin role-based access control table."
+    },
+    "/dictionary_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/DictionaryEntryDoc" },
+      "description": "Editorial multilingual dictionary entries."
+    },
+    "/learning_content/{contentId}": {
+      "schema": { "$ref": "#/entities/LearningContentDoc" },
+      "description": "Managed curriculum worlds, units, and lessons."
+    },
+    "/offline_packs/{packId}": {
+      "schema": { "$ref": "#/entities/OfflinePackDoc" },
+      "description": "Published offline dictionary & lesson bundle manifests."
+    },
+    "/app_config/{docId}": {
+      "type": "object",
+      "description": "Global settings, gamification rules, AI Tutor config, and feature flags."
+    },
+    "/word_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/WordReportDoc" },
+      "description": "User-reported missing translations and corrections."
+    },
+    "/analytics_events/{eventId}": {
+      "type": "object",
+      "description": "Telemetry events for learning, search, and AI usage metrics."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogDoc" },
+      "description": "Immutable administrative action log."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Edu Lingo",
+  "description": "4 Language Dictionary — Multilingual dictionary and gamified language learning platform for Bangla, English, Arabic, and Urdu by Mohammad Arman.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Edu Lingo</string>
+    <string name="brand_subtitle">4 Language Dictionary</string>
+    <string name="developer_credit">Developed by Mohammad Arman</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_learn">Learn</string>
+    <string name="nav_dictionary">Dictionary</string>
+    <string name="nav_practice">Practice</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Onboarding & Auth -->
+    <string name="onboarding_tagline">The free, fun, and effective way to master four languages!</string>
+    <string name="onboarding_get_started">GET STARTED</string>
+    <string name="onboarding_have_account">I ALREADY HAVE AN ACCOUNT</string>
+    <string name="onboarding_continue">CONTINUE</string>
+    <string name="onboarding_skip">SKIP</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Log Out</string>
+
+    <!-- Actions & Status -->
+    <string name="check_answer">CHECK</string>
+    <string name="cant_listen_now">CAN\'T LISTEN NOW</string>
+    <string name="retry">RETRY</string>
+    <string name="save_word">Save Word</string>
+    <string name="practice_word">Practice Word</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+</resources>

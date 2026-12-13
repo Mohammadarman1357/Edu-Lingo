@@ -1,0 +1,19 @@
+{
+  "name": "edu-lingo-functions",
+  "description": "Firebase Cloud Functions v2 backend for 4 Language Dictionary (Edu Lingo)",
+  "version": "1.0.0",
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "serve": "firebase emulators:start --only functions,firestore",
+    "deploy": "firebase deploy --only functions",
+    "bootstrap-owner": "node scripts/bootstrap-owner.js",
+    "lint": "node --check index.js && node --check scripts/bootstrap-owner.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.1",
+    "firebase-functions": "^6.1.1"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "149996649103",
+    "project_id": "gen-lang-client-0854282379",
+    "storage_bucket": "gen-lang-client-0854282379.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:149996649103:android:e310e6f38959bb10a5cefa",
+        "android_client_info": {
+          "package_name": "com.aistudio.edulingo.krmxvp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "149996649103-g20bpjpevqqf5hjpuedifo7tqj391ht9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.edulingo.krmxvp",
+            "certificate_hash": "605ffbc5882a43435de2532e94d96440a4982bb3"
+          }
+        },
+        {
+          "client_id": "149996649103-8hms0t8k74i90r613rmk7s6o2o7mcc8f.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAfarfULHxchRv4cW1C5PILpGT6IfPoNyk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "149996649103-8hms0t8k74i90r613rmk7s6o2o7mcc8f.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

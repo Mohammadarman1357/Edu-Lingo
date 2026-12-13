@@ -1,0 +1,320 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidLang(code) {
+      return code in ['bn', 'en', 'ar', 'ur'];
+    }
+
+    function hasRole(roles) {
+      return isSignedIn() && (
+        ('role' in request.auth.token && request.auth.token.role is string && request.auth.token.role in roles) ||
+        (exists(/databases/$(database)/documents/admin_roles/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/admin_roles/$(request.auth.uid)).data.active == true &&
+         get(/databases/$(database)/documents/admin_roles/$(request.auth.uid)).data.role in roles)
+      );
+    }
+
+    function isVerifiedBootstrapOwner(uid) {
+      return isSignedIn() &&
+        request.auth.uid == uid &&
+        'email' in request.auth.token &&
+        request.auth.token.email == 'armanhabib1357@gmail.com' &&
+        'email_verified' in request.auth.token &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 30 &&
+             isValidLang(data.nativeLanguage) &&
+             isValidLang(data.learningLanguage) &&
+             data.nativeLanguage != data.learningLanguage &&
+             data.dailyGoalXp is int && data.dailyGoalXp >= 5 && data.dailyGoalXp <= 200 &&
+             data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 10000000 &&
+             data.gems is int && data.gems >= 0 && data.gems <= 1000000 &&
+             data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 10000 &&
+             data.longestStreak is int && data.longestStreak >= 0 && data.longestStreak <= 10000 &&
+             data.completedLessons is int && data.completedLessons >= 0 && data.completedLessons <= 100000 &&
+             data.leaderboardOptIn is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLessonProgress(data) {
+      return data.courseId is string && data.courseId.size() >= 3 && data.courseId.size() <= 20 &&
+             data.lessonId is string && data.lessonId.size() >= 1 && data.lessonId.size() <= 64 &&
+             data.status in ['LOCKED', 'AVAILABLE', 'IN_PROGRESS', 'COMPLETED', 'PERFECT', 'REVIEW_REQUIRED', 'BONUS'] &&
+             data.bestAccuracy is int && data.bestAccuracy >= 0 && data.bestAccuracy <= 100 &&
+             data.xpEarned is int && data.xpEarned >= 0 && data.xpEarned <= 10000 &&
+             data.attempts is int && data.attempts >= 0 && data.attempts <= 10000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRewardClaim(data) {
+      return data.claimId is string && data.claimId.size() >= 1 && data.claimId.size() <= 120 &&
+             data.courseId is string && data.courseId.size() >= 3 && data.courseId.size() <= 20 &&
+             data.lessonId is string && data.lessonId.size() >= 1 && data.lessonId.size() <= 64 &&
+             data.xpEarned is int && data.xpEarned >= 0 && data.xpEarned <= 200 &&
+             data.gemsEarned is int && data.gemsEarned >= 0 && data.gemsEarned <= 100 &&
+             data.perfect is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidSavedWord(data) {
+      return data.wordId is string && data.wordId.size() >= 1 && data.wordId.size() <= 120 &&
+             data.englishWord is string && data.englishWord.size() >= 1 && data.englishWord.size() <= 100 &&
+             data.collectionName is string && data.collectionName.size() >= 1 && data.collectionName.size() <= 40 &&
+             data.userNote is string && data.userNote.size() <= 300 &&
+             data.masteryLevel is int && data.masteryLevel >= 0 && data.masteryLevel <= 3 &&
+             data.difficult is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 30 &&
+             data.weeklyXp is int && data.weeklyXp >= 0 && data.weeklyXp <= 1000000 &&
+             data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 10000000 &&
+             data.league in ['Bronze', 'Silver', 'Gold', 'Sapphire', 'Diamond'] &&
+             data.activeCourse is string && data.activeCourse.size() >= 3 && data.activeCourse.size() <= 20 &&
+             data.optedIn is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (
+        (isSignedIn() && request.auth.uid == userId) ||
+        hasRole(['super_admin', 'admin', 'analytics_viewer'])
+      );
+      allow list: if (isSignedIn() && request.auth.uid == userId) ||
+                    hasRole(['super_admin', 'admin', 'analytics_viewer']);
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'nativeLanguage', 'learningLanguage', 'dailyGoalXp', 'totalXp', 'gems', 'currentStreak', 'longestStreak', 'completedLessons', 'leaderboardOptIn', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'nativeLanguage', 'learningLanguage', 'dailyGoalXp', 'totalXp', 'gems', 'currentStreak', 'longestStreak', 'completedLessons', 'leaderboardOptIn', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isValidId(userId) && (
+        (
+          isSignedIn() &&
+          request.auth.uid == userId &&
+          isValidUserProfile(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          !existing().get('suspended', false) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nativeLanguage', 'learningLanguage', 'dailyGoalXp', 'totalXp', 'gems', 'currentStreak', 'longestStreak', 'completedLessons', 'leaderboardOptIn', 'updatedAt'])
+        ) || (
+          hasRole(['super_admin', 'admin']) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['suspended', 'status', 'updatedAt'])
+        )
+      );
+
+      allow delete: if isValidId(userId) && (
+        (isSignedIn() && request.auth.uid == userId) ||
+        hasRole(['super_admin'])
+      );
+
+      match /lessonProgress/{progressId} {
+        allow get: if isValidId(progressId) && (
+          (isSignedIn() && request.auth.uid == userId) ||
+          hasRole(['super_admin', 'admin', 'analytics_viewer'])
+        );
+        allow list: if (isSignedIn() && request.auth.uid == userId) ||
+                      hasRole(['super_admin', 'admin', 'analytics_viewer']);
+
+        allow create: if isSignedIn() &&
+                         isValidId(progressId) &&
+                         request.auth.uid == userId &&
+                         incoming().keys().hasAll(['courseId', 'lessonId', 'status', 'bestAccuracy', 'xpEarned', 'attempts', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['courseId', 'lessonId', 'status', 'bestAccuracy', 'xpEarned', 'attempts', 'createdAt', 'updatedAt']) &&
+                         isValidLessonProgress(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(progressId) &&
+                         request.auth.uid == userId &&
+                         isValidLessonProgress(incoming()) &&
+                         incoming().courseId == existing().courseId &&
+                         incoming().lessonId == existing().lessonId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'bestAccuracy', 'xpEarned', 'attempts', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(progressId) && request.auth.uid == userId;
+      }
+
+      match /rewardClaims/{claimId} {
+        allow get, list: if (isSignedIn() && request.auth.uid == userId) ||
+                           hasRole(['super_admin', 'admin', 'analytics_viewer']);
+        allow create: if isSignedIn() &&
+                         isValidId(claimId) &&
+                         request.auth.uid == userId &&
+                         incoming().keys().hasAll(['claimId', 'courseId', 'lessonId', 'xpEarned', 'gemsEarned', 'perfect', 'createdAt']) &&
+                         incoming().keys().hasOnly(['claimId', 'courseId', 'lessonId', 'xpEarned', 'gemsEarned', 'perfect', 'createdAt']) &&
+                         isValidRewardClaim(incoming());
+        allow update, delete: if false;
+      }
+
+      match /savedWords/{wordId} {
+        allow get: if isValidId(wordId) && (
+          (isSignedIn() && request.auth.uid == userId) ||
+          hasRole(['super_admin', 'admin', 'analytics_viewer'])
+        );
+        allow list: if (isSignedIn() && request.auth.uid == userId) ||
+                      hasRole(['super_admin', 'admin', 'analytics_viewer']);
+
+        allow create: if isSignedIn() &&
+                         isValidId(wordId) &&
+                         request.auth.uid == userId &&
+                         incoming().keys().hasAll(['wordId', 'englishWord', 'collectionName', 'userNote', 'masteryLevel', 'difficult', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['wordId', 'englishWord', 'collectionName', 'userNote', 'masteryLevel', 'difficult', 'createdAt', 'updatedAt']) &&
+                         isValidSavedWord(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(wordId) &&
+                         request.auth.uid == userId &&
+                         isValidSavedWord(incoming()) &&
+                         incoming().wordId == existing().wordId &&
+                         incoming().englishWord == existing().englishWord &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['collectionName', 'userNote', 'masteryLevel', 'difficult', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(wordId) && request.auth.uid == userId;
+      }
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId) && (
+        (isSignedIn() && (resource.data.optedIn == true || request.auth.uid == userId)) ||
+        hasRole(['super_admin', 'admin', 'analytics_viewer'])
+      );
+      allow list: if (isSignedIn() && resource.data.optedIn == true) ||
+                    hasRole(['super_admin', 'admin', 'analytics_viewer']);
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'weeklyXp', 'totalXp', 'league', 'activeCourse', 'optedIn', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'weeklyXp', 'totalXp', 'league', 'activeCourse', 'optedIn', 'createdAt', 'updatedAt']) &&
+                       isValidLeaderboardEntry(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidLeaderboardEntry(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'weeklyXp', 'totalXp', 'league', 'activeCourse', 'optedIn', 'updatedAt']);
+
+      allow delete: if isValidId(userId) && (
+        (isSignedIn() && request.auth.uid == userId) ||
+        hasRole(['super_admin', 'admin'])
+      );
+    }
+
+    match /admin_roles/{uid} {
+      allow get: if isSignedIn() && (
+        request.auth.uid == uid ||
+        hasRole(['super_admin', 'admin', 'analytics_viewer'])
+      );
+      allow list: if hasRole(['super_admin', 'admin', 'analytics_viewer']);
+      allow create: if isValidId(uid) && (
+        (hasRole(['super_admin']) && incoming().role in ['super_admin', 'admin', 'dictionary_editor', 'content_manager', 'analytics_viewer']) ||
+        (isVerifiedBootstrapOwner(uid) && incoming().uid == uid && incoming().role == 'super_admin' && incoming().active == true)
+      );
+      allow update: if isValidId(uid) &&
+                       hasRole(['super_admin']) &&
+                       incoming().role in ['super_admin', 'admin', 'dictionary_editor', 'content_manager', 'analytics_viewer'] &&
+                       incoming().active is bool;
+      allow delete: if isValidId(uid) && hasRole(['super_admin']) && uid != request.auth.uid;
+    }
+
+    match /dictionary_entries/{entryId} {
+      allow get, list: if resource.data.status == 'published' ||
+                         hasRole(['super_admin', 'admin', 'dictionary_editor', 'analytics_viewer']);
+      allow create, update: if isValidId(entryId) &&
+                               hasRole(['super_admin', 'admin', 'dictionary_editor']) &&
+                               incoming().englishWord is string &&
+                               incoming().status in ['draft', 'published', 'archived', 'ai_pending'];
+      allow delete: if isValidId(entryId) && hasRole(['super_admin', 'admin', 'dictionary_editor']);
+    }
+
+    match /learning_content/{contentId} {
+      allow get, list: if resource.data.status == 'published' ||
+                         hasRole(['super_admin', 'admin', 'content_manager', 'analytics_viewer']);
+      allow create, update: if isValidId(contentId) &&
+                               hasRole(['super_admin', 'admin', 'content_manager']) &&
+                               incoming().title is string &&
+                               incoming().status in ['draft', 'published', 'archived'];
+      allow delete: if isValidId(contentId) && hasRole(['super_admin', 'admin', 'content_manager']);
+    }
+
+    match /offline_packs/{packId} {
+      allow get, list: if resource.data.status == 'published' ||
+                         hasRole(['super_admin', 'admin', 'content_manager', 'analytics_viewer']);
+      allow create, update: if isValidId(packId) &&
+                               hasRole(['super_admin', 'admin', 'content_manager']) &&
+                               incoming().title is string &&
+                               incoming().status in ['draft', 'published', 'retired'];
+      allow delete: if isValidId(packId) && hasRole(['super_admin', 'admin', 'content_manager']);
+    }
+
+    match /app_config/{docId} {
+      allow get, list: if true;
+      allow create, update, delete: if isValidId(docId) && hasRole(['super_admin', 'admin']);
+    }
+
+    match /word_reports/{reportId} {
+      allow create: if isSignedIn() &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'open' &&
+                       incoming().wordText is string && incoming().wordText.size() >= 1 &&
+                       incoming().reason is string && incoming().reason.size() >= 3 && incoming().reason.size() <= 500;
+      allow get, list, update, delete: if hasRole(['super_admin', 'admin', 'dictionary_editor']);
+    }
+
+    match /analytics_events/{eventId} {
+      allow create: if isSignedIn() &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().eventType is string && incoming().eventType.size() >= 1 && incoming().eventType.size() <= 64;
+      allow get, list: if hasRole(['super_admin', 'admin', 'analytics_viewer']);
+      allow update, delete: if false;
+    }
+
+    match /audit_logs/{logId} {
+      allow get, list: if hasRole(['super_admin', 'admin', 'analytics_viewer']);
+      allow create: if hasRole(['super_admin', 'admin', 'dictionary_editor', 'content_manager']) &&
+                       incoming().actorUid == request.auth.uid &&
+                       incoming().action is string && incoming().action.size() >= 2 &&
+                       incoming().createdAt is timestamp;
+      allow update, delete: if false;
+    }
+  }
+}

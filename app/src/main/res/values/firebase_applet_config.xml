@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-edulingo-d33bf6cc-d049-4448-b424-9d4a5c89749b</string>
+    <string name="recaptcha_site_key" translatable="false">6Le6fUYuAAAAAMrITOMs6ZUPENQLoEA1_2Dx2mEd</string>
+</resources>

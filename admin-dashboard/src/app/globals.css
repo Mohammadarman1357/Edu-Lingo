@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  font-family: "Poppins", "Hind Siliguri", "Noto Naskh Arabic", system-ui, sans-serif;
+  background-color: #f6f8fb;
+  color: #18202c;
+}
+
+.font-bn {
+  font-family: "Hind Siliguri", system-ui, sans-serif;
+}
+
+.font-ar {
+  font-family: "Noto Naskh Arabic", serif;
+  direction: rtl;
+}
+
+.font-ur {
+  font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
+  direction: rtl;
+  line-height: 2;
+}
